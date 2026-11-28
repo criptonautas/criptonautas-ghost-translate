@@ -9,6 +9,7 @@ Keeps a second Ghost site as a translated twin of the first one, through n8n and
 - Keeps hand edits made on the translated site, until the source block changes.
 - Rejects a translation that changes tags or links, instead of publishing it.
 - Rewrites internal links and adds `hreflang` on both sites.
+- Gives each twin the source slug, short and easy to remember, and writes titles in sentence case instead of DeepL's Title Case.
 - Copies the visibility of each post: paid posts stay paid, and their text stays out of the search index.
 - Unpublishes or deletes the twin only after the source Ghost confirms it.
 

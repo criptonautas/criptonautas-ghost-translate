@@ -18,8 +18,8 @@ const body = {
   feature_image: coverUrl,
   tags: (src.tags || []).map((t) => ({ name: t.name })),
 };
-// English owns its slug: it is chosen once on create and never sent again.
-const slug = en ? en.slug : slugify(f.fields.title, $('Known Slugs').all().map((i) => i.json.en_slug || i.json.slug));
+// Slugs are short names to remember, not SEO: a new twin takes the Spanish one, and an existing one keeps its own.
+const slug = en ? en.slug : src.slug;
 if (!en) body.slug = slug;
 body.codeinjection_head = mergeHead(en && en.codeinjection_head, hreflangBlock(src.slug, slug));
 for (const k of Object.keys(f.fields)) if (!f.fields[k]) body[k] = null;

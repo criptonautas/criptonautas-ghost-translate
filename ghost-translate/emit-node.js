@@ -5,7 +5,8 @@ const strip = (s) => s.split('\n').filter((l) => !l.endsWith('// export') && !l.
 // Code nodes cannot import files, so the library is pasted whole into each one.
 function emit(name) {
   const raw = read('wrappers/' + name + '.js');
-  if (raw.startsWith('// lib: access\n')) return strip(read('access.js')) + '\n' + raw.replace(/^.*\n/, '');
+  const lib = raw.match(/^\/\/ lib: ([a-z-]+)\n/);
+  if (lib) return strip(read(lib[1] + '.js')) + '\n' + raw.slice(lib[0].length);
   return "const crypto = require('crypto');\n" + strip(read('core.js')) + '\n' + raw.replace(/^\/\/ file:.*\n/, '');
 }
 

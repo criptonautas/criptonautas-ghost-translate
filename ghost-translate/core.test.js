@@ -426,7 +426,7 @@ test('migration joins renamed Spanish posts by title hash and is idempotent', ()
   assert.deepEqual(c.migrationPlan({ rows: [{ id: 9, slug: 'nada', state: '{}' }], es, en }).problems, ['nada: no Spanish post']);
 });
 
-test('the English write never sends a slug on PUT and picks one on POST', () => {
+test('the English write never sends a slug on PUT and takes the Spanish one on POST', () => {
   const code = emitted('payload');
   const run = (en) => {
     const nodes = {
@@ -445,7 +445,8 @@ test('the English write never sends a slug on PUT and picks one on POST', () => 
   assert.match(put.body.posts[0].codeinjection_head, /en\.criptonautas\.co\/course\//);
   const post = run(null);
   assert.equal(post.method, 'POST');
-  assert.equal(post.body.posts[0].slug, 'the-course-2');
+  assert.equal(post.body.posts[0].slug, 'curso');
+  assert.match(post.body.posts[0].codeinjection_head, /en\.criptonautas\.co\/curso\//);
 });
 
 const altFixture = () => {

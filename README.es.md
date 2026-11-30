@@ -9,6 +9,7 @@ Mantiene un segundo sitio Ghost como gemelo traducido del primero, con n8n y Dee
 - Conserva las ediciones a mano del sitio traducido, hasta que cambie el bloque original.
 - Rechaza una traducción que altere etiquetas o enlaces, en lugar de publicarla.
 - Reescribe los enlaces internos y agrega `hreflang` en los dos sitios.
+- Le da a cada gemelo el slug del original, corto y fácil de recordar, y escribe los títulos sin las Mayúsculas En Cada Palabra que pone DeepL.
 - Copia la visibilidad de cada post: lo pago sigue pago y su texto queda fuera del índice de búsqueda.
 - Despublica o borra el gemelo solo después de que el Ghost de origen lo confirma.
 

@@ -1256,6 +1256,22 @@
         "jsCode": "const TITLE_FIELDS = ['title', 'meta_title', 'og_title', 'twitter_title'];\n// English words that stay capitalized even when their Spanish counterpart is lowercase.\nconst ALWAYS = new Set(['I', 'English', 'Spanish']);\n\n// DeepL capitalizes English headlines word by word; a word keeps its capital only when the Spanish source has it too.\nfunction sentenceCase(text, source) {\n  if (!text) return text;\n  const proper = new Set((String(source || '').match(/\\p{Lu}[\\p{Ll}\\p{M}]+/gu) || []).map((w) => w.toLowerCase()));\n  let start = true;\n  return String(text).replace(/[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*|[.!?]+/gu, (w) => {\n    if (/^[.!?]+$/.test(w)) { start = true; return w; }\n    const first = start;\n    start = false;\n    if (first || ALWAYS.has(w) || !/^\\p{Lu}[\\p{Ll}\\p{M}'’]+$/u.test(w) || proper.has(w.toLowerCase())) return w;\n    return w.toLowerCase();\n  });\n}\n\n// Hand edits made on the English site are left as they are.\nfunction titleFixes(fields, source, kept) {\n  const out = {};\n  for (const k of TITLE_FIELDS) if (fields[k] && !(kept[k] && kept[k].kept)) out[k] = sentenceCase(fields[k], source[k] || source.title);\n  return out;\n}\n\nconst ctx = $('Context').first().json;\nconst src = $('Fetch Source').first().json[ctx.type][0];\nconst json = $input.first().json;\nconst body = json.body[ctx.type][0];\nObject.assign(body, titleFixes(body, src, $('Prepare Translation').first().json.prepared.fields));\nreturn [{ json }];\n"
       },
       "notes": "Why Code: pasted titles.js."
+    },
+    {
+      "id": "473332ac-9ec8-4131-8cc9-d5d53e1bfb5a",
+      "name": "Keep English Audio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2950,
+        800
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const START = '<div class=\"kg-card kg-audio-card\"';\n\n// Ghost renders an audio card as one top-level div, so balanced div counting finds where it ends.\nfunction audioCard(html) {\n  const from = String(html || '').indexOf(START);\n  if (from < 0) return null;\n  const re = /<(\\/?)div\\b[^>]*>/g;\n  re.lastIndex = from;\n  let depth = 0, m;\n  while ((m = re.exec(html))) {\n    depth += m[1] ? -1 : 1;\n    if (depth === 0) return html.slice(from, re.lastIndex);\n  }\n  return null;\n}\n\n// The English site narrates its own text, so a Spanish card never crosses over and the English one survives every rewrite.\nfunction keepOwnAudio(html, enHtml) {\n  let out = String(html || '');\n  for (let card = audioCard(out); card; card = audioCard(out)) out = out.split(card).join('');\n  const ours = audioCard(enHtml);\n  return (ours ? ours + '\\n' : '') + out.replace(/^\\s+/, '');\n}\n\nconst ctx = $('Context').first().json;\nconst enRes = $('Get English').first().json;\nconst en = enRes && enRes[ctx.type] && enRes[ctx.type][0] ? enRes[ctx.type][0] : null;\nconst json = $input.first().json;\nconst body = json.body[ctx.type][0];\nbody.html = keepOwnAudio(body.html, en && en.html);\nreturn [{ json }];\n"
+      },
+      "notes": "Why Code: pasted audio.js."
     }
   ],
   "connections": {
@@ -1729,6 +1745,17 @@
       ]
     },
     "Apply Titles": {
+      "main": [
+        [
+          {
+            "node": "Keep English Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep English Audio": {
       "main": [
         [
           {

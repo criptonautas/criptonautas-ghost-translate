@@ -98,6 +98,7 @@ test('allowLost tolerates only the named tag, and only in the wrapper for its sl
   };
   assert.equal(run('expandir-dinero')[0].json.ok, true);
   assert.equal(run('circular-2')[0].json.ok, true);
+  assert.equal(run('dinero')[0].json.ok, true);
   assert.throws(() => run('other'), /shape mismatch/);
   const quota = [{ json: { error: { message: 'Quota exceeded' } } }];
   assert.equal(run('circular-2', quota, [{ json: { translations: [{ text: '<p>plandemic</p>' }] } }])[0].json.ok, true);

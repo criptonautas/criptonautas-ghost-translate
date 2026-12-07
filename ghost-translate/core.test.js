@@ -432,7 +432,7 @@ test('the English write never sends a slug on PUT and takes the Spanish one on P
   const run = (en) => {
     const nodes = {
       Context: { type: 'posts' },
-      'Fetch Source': { posts: [{ id: 'S', slug: 'curso', tags: [] }] },
+      'Fetch Source': { posts: [{ id: 'S', slug: 'curso', tags: [{ name: 'bitcoin' }, { name: '#lang-es' }, { name: '#audio' }] }] },
       'Get English': en ? { posts: [en] } : { errors: [] },
       'Finish Translation': { fields: { title: 'The Course' }, html: '<p>x</p>', cover_plan: { mode: 'none', url: null } },
       'Known Slugs': { slug: 'otro', en_slug: 'the-course' },
@@ -444,6 +444,7 @@ test('the English write never sends a slug on PUT and takes the Spanish one on P
   assert.equal(put.method, 'PUT');
   assert.equal('slug' in put.body.posts[0], false);
   assert.match(put.body.posts[0].codeinjection_head, /en\.criptonautas\.co\/course\//);
+  assert.deepEqual(put.body.posts[0].tags, [{ name: 'bitcoin' }, { name: '#audio' }]);
   const post = run(null);
   assert.equal(post.method, 'POST');
   assert.equal(post.body.posts[0].slug, 'curso');

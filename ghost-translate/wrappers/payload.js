@@ -16,7 +16,8 @@ const body = {
   published_at: src.published_at,
   featured: Boolean(src.featured),
   feature_image: coverUrl,
-  tags: (src.tags || []).map((t) => ({ name: t.name })),
+  // #lang-es marks the Spanish source, so the English twin must not inherit it.
+  tags: (src.tags || []).filter((t) => t.name !== '#lang-es').map((t) => ({ name: t.name })),
 };
 // Slugs are short names to remember, not SEO: a new twin takes the Spanish one, and an existing one keeps its own.
 const slug = en ? en.slug : src.slug;
